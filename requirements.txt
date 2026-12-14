@@ -1,3 +1,4 @@
-flask
-requests
-osmnx
+Flask>=3.0
+requests>=2.31
+osmnx>=2.0
+pytest>=8.0

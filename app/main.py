@@ -104,8 +104,10 @@ def publier_coordonnees(depart, arrivee):
             coords_arrivee is not None
         )
 
-        if coords_depart is None or coords_arrivee is None:
-            return "Je n'ai pas trouvé l'une des adresses."
+        if coords_depart is None :
+            return "coordonée de départ introuvable"
+        if coords_arrivee is None:
+            return "coordonée d'arrivée introuvable"
 
         debut = time.perf_counter()
         logger.info("Réseau vélo : début")
@@ -197,13 +199,3 @@ def  publier_coordonnees_v1(depart, arrivee):
         f"Arrivée : {arrivee}<br>"
         f"Distance du trajet le plus court : {distance_km:.2f} km"
     )
-
-
-def publier_resultats(depart, arrivee):
-    return (
-        f"Départ : {depart} → Arrivée : {arrivee}<br><br>"
-        "Le plus rapide — 17 min · 4,8 km<br>"
-        "Le plus calme — 25 min · 4,0 km<br>"
-        "Le plus fluide — 21 min · 4,2 km"
-    )
-

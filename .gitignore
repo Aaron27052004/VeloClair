@@ -1,4 +1,12 @@
-#python
+__pycache__/
+*.pyc
 .venv/
-app/__pycache__/
+.env
+.pytest_cache/
+.DS_Store
+.idea/
+.vscode/
+# Le graphe est volumineux et se régénère : on ne le versionne pas.
+data/*
+!data/.gitkeep
 cache/

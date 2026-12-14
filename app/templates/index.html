@@ -1,19 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeloClair</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <form action="/itineraire" method="post">
-        <label for="depart">Départ</label>
-        <input id="depart" name="depart" required>
-
-        <label for="arrivee">Arrivée</label>
-        <input id="arrivee" name="arrivee" required>
-
-        <button type="submit">Comparer les trajets</button>
+  <main>
+    <h1>VeloClair</h1>
+    <form id="form">
+      <input name="depart" placeholder="Départ" required>
+      <input name="arrivee" placeholder="Arrivée" required>
+      <button>Calculer</button>
     </form>
+    <p id="resultat"></p>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
