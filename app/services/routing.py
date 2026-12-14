@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 class Route:
     distance_km: float
     path: list  # liste d'identifiants de nœuds
+    coords: list = None  
 
 
 def compute_route(graph, start, end, weight="length"):
@@ -24,4 +25,6 @@ def compute_route(graph, start, end, weight="length"):
         return None
 
     segments = ox.routing.route_to_gdf(graph, path)
-    return Route(distance_km=segments["length"].sum() / 1000, path=path)
+
+    coords = [(graph.nodes[n]["y"], graph.nodes[n]["x"]) for n in path]
+    return Route(distance_km=segments["length"].sum() / 1000, path=path, coords=coords)
