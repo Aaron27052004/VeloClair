@@ -44,4 +44,5 @@ def itinerary():
         depart=start.label,
         arrivee=end.label,
         distance_km=round(route.distance_km, 2),
+        coords=route.coords
     )
