@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 
 import osmnx as ox
 
+from .algorithms import dijkstra
+
 logger = logging.getLogger(__name__)
 
 
@@ -34,11 +36,12 @@ def compute_route(graph, start, end, weight="length"):
     start_node = ox.distance.nearest_nodes(graph, X=start.lon, Y=start.lat)
     end_node = ox.distance.nearest_nodes(graph, X=end.lon, Y=end.lat)
 
-    path = ox.routing.shortest_path(graph, start_node, end_node, weight=weight)
-    if path is None:
+    result = dijkstra(graph, start_node, end_node, weight=weight)
+    if result is None:
         logger.warning("Aucun chemin entre %s et %s", start_node, end_node)
         return None
 
+    path = result.path
     if len(path) < 2:
         node_data = graph.nodes[path[0]]
         return Route(

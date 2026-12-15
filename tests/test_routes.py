@@ -130,3 +130,73 @@ def test_itinerary_routing_exception_returns_json_500(monkeypatch):
 
     assert response.status_code == 500
     assert "error" in response.get_json()
+
+
+def test_dijkstra_and_astar_respect_direction_and_parallel_edges():
+    from app.services.algorithms import astar, dijkstra
+
+    g = nx.MultiDiGraph()
+    g.add_node(1, x=2.350, y=48.850)
+    g.add_node(2, x=2.351, y=48.850)
+    g.add_node(3, x=2.352, y=48.850)
+
+    # Deux arêtes parallèles 1 -> 2 : on doit prendre la plus courte (100 m)
+    g.add_edge(1, 2, 0, length=300.0, oneway=True)
+    g.add_edge(1, 2, 1, length=100.0, oneway=True)
+    g.add_edge(2, 3, 0, length=200.0, oneway=False)
+
+    res_d = dijkstra(g, 1, 3)
+    res_a = astar(g, 1, 3)
+
+    assert res_d is not None and res_a is not None
+    assert res_d.path == [1, 2, 3]
+    assert res_a.path == [1, 2, 3]
+    assert res_d.distance == 300.0
+    assert res_a.distance == 300.0
+    assert res_d.visited_order[0] == 1
+    assert res_d.visited_order[-1] == 3
+
+    # Sens interdit 3 -> 1 (car 1 -> 2 est à sens unique)
+    assert dijkstra(g, 3, 1) is None
+    assert astar(g, 3, 1) is None
+
+
+def test_graph_page_and_api():
+    graph = _sample_curved_graph()
+    # Marquer une arête en sens unique pour vérifier stats.oneway_count
+    graph[1][2][0]["oneway"] = True
+    app = create_app(graph=graph)
+    test_client = app.test_client()
+
+    assert test_client.get("/graphe").status_code == 200
+
+    api_res = test_client.get("/api/graphe")
+    assert api_res.status_code == 200
+    data = api_res.get_json()
+    assert data["stats"] == {"node_count": 3, "edge_count": 2, "oneway_count": 1}
+    assert len(data["nodes"]) == 3
+    assert len(data["edges"]) == 2
+
+    dijkstra_res = test_client.post(
+        "/api/dijkstra",
+        json={"start_id": 1, "end_id": 3, "algorithm": "dijkstra"},
+    )
+    assert dijkstra_res.status_code == 200
+    d_payload = dijkstra_res.get_json()
+    assert d_payload["path"] == [1, 2, 3]
+    assert d_payload["distance_m"] == 1250.0
+    assert d_payload["distance_km"] == 1.25
+    assert d_payload["explored_count"] == 3
+
+    bad_algo = test_client.post(
+        "/api/dijkstra",
+        json={"start_id": 1, "end_id": 3, "algorithm": "inconnu"},
+    )
+    assert bad_algo.status_code == 400
+
+    unreachable = test_client.post(
+        "/api/dijkstra",
+        json={"start_id": 3, "end_id": 1, "algorithm": "astar"},
+    )
+    assert unreachable.status_code == 404
+
