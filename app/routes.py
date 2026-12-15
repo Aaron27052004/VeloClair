@@ -35,7 +35,12 @@ def itinerary():
         return jsonify(error="Je n'ai pas trouvé l'une des adresses."), 404
 
     graph = current_app.extensions["bike_graph"]
-    route = compute_route(graph, start, end)
+    try:
+        route = compute_route(graph, start, end)
+    except Exception:
+        logger.exception("Erreur lors du calcul de l'itinéraire")
+        return jsonify(error="Erreur lors du calcul de l'itinéraire."), 500
+
     if route is None:
         return jsonify(error="Aucun itinéraire cyclable trouvé."), 404
 
