@@ -4,10 +4,8 @@ from flask import Flask
 
 from . import config
 from .routes import bp
-from .services.network import load_graph
 
-
-def create_app(graph=None):
+def create_app():
     """Crée l'application. Le graphe est chargé UNE fois, au démarrage.
 
     `graph` permet d'injecter un petit graphe dans les tests.
@@ -18,6 +16,6 @@ def create_app(graph=None):
     )
 
     app = Flask(__name__)
-    app.extensions["bike_graph"] = graph if graph is not None else load_graph()
-    app.register_blueprint(bp)
+    app.register_blueprint(bp) 
+    
     return app
