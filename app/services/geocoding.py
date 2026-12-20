@@ -28,3 +28,5 @@ def address_to_coordinates(address):
 
     coordinates = feature["geometry"]["coordinates"]
     return coordinates[1], coordinates[0]  # Return (latitude, longitude)
+
+    
