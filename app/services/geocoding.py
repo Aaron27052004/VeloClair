@@ -1,24 +1,30 @@
 import requests
 from .. import config
 
-def addresse_to_coordinates(adress):
+def address_to_coordinates(address):
     """
-    Convert an adress to coordinates using the IGN geocoding API.
+    Convert an address to coordinates using the IGN geocoding API.
     Args:
-        adress (str): The address to geocode.
+        address (str): The address to geocode.
     Returns:
         tuple: A tuple containing the latitude and longitude of the address.
     """
     params = {
-        "q": adress,
+        "q": address,
         "limit": 1,
     }
     response = requests.get(config.GEOCODER_URL, params=params, timeout=config.GEOCODER_TIMEOUT)
     response.raise_for_status()
     data = response.json()
 
-    if not data or data[0]["score"] < config.GEOCODER_MIN_SCORE:
-        raise ValueError(f"Adress '{adress}' has a score too low.")
+    features = data.get("features", [])
+    if not features:
+        raise ValueError(f"No address found for '{address}'.")
 
-    coordinates = data[0]["geometry"]["coordinates"]
+    feature = features[0]
+    properties = feature["properties"]
+    if properties["score"] < config.GEOCODER_MIN_SCORE:
+        raise ValueError(f"Address '{address}' has a score too low.")
+
+    coordinates = feature["geometry"]["coordinates"]
     return coordinates[1], coordinates[0]  # Return (latitude, longitude)
